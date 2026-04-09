@@ -1,10 +1,16 @@
 """Тесты для классов работы с файлами"""
 
 import unittest
+import sys
 import os
-import json
-from models.aeroplane import Aeroplane
-from storage.file_saver import JSONSaver
+import tempfile
+import shutil
+
+# Добавляем путь к src для импорта модулей
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'src'))
+
+from src.models.aeroplane import Aeroplane
+from src.storage.file_saver import JSONSaver
 
 
 class TestJSONSaver(unittest.TestCase):
@@ -12,8 +18,11 @@ class TestJSONSaver(unittest.TestCase):
 
     def setUp(self):
         """Подготовка тестовых данных"""
-        self.test_filename = "test_aeroplanes.json"
+        # Создаем временную директорию для тестов
+        self.test_dir = tempfile.mkdtemp()
+        self.test_filename = os.path.join(self.test_dir, "test_aeroplanes.json")
         self.saver = JSONSaver(self.test_filename)
+
         self.aeroplane = Aeroplane(
             icao24="TEST123",
             callsign="TEST",
@@ -28,8 +37,8 @@ class TestJSONSaver(unittest.TestCase):
 
     def tearDown(self):
         """Очистка после тестов"""
-        if os.path.exists(self.test_filename):
-            os.remove(self.test_filename)
+        # Удаляем временную директорию
+        shutil.rmtree(self.test_dir, ignore_errors=True)
 
     def test_add_and_get(self):
         """Тест добавления и получения"""

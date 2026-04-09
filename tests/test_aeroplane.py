@@ -1,7 +1,7 @@
 """Тесты для класса Aeroplane"""
 
 import unittest
-from models.aeroplane import Aeroplane
+from src.models.aeroplane import Aeroplane
 
 
 class TestAeroplane(unittest.TestCase):
