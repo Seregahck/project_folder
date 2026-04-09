@@ -1,6 +1,8 @@
 """Модуль для работы с API"""
 
-from api.abstract_api import AbstractAPI
+import requests
+from typing import List, Dict, Optional
+from src.api.abstract_api import AbstractAPI
 
 
 class AeroplanesAPI(AbstractAPI):
@@ -20,12 +22,9 @@ class AeroplanesAPI(AbstractAPI):
         Приватный метод подключения к API.
         Отправляет тестовый запрос для проверки соединения.
         """
-        import requests
-
         self._session = requests.Session()
         self._session.headers.update({'User-Agent': 'AeroplanesMonitor/1.0'})
 
-        # Проверка подключения
         try:
             response = self._session.get(self._nominatim_url, params={'q': 'test', 'format': 'json'}, timeout=5)
             if response.status_code == 200:
