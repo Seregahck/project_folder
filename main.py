@@ -5,7 +5,7 @@ import os
 import json
 
 # Добавляем путь к src для импорта модулей
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'src'))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "src"))
 
 from src.api import AeroplanesAPI
 from src.models.aeroplane import Aeroplane
@@ -13,9 +13,9 @@ from src.storage.file_saver import JSONSaver
 from src.utils.helpers import filter_by_country, filter_by_altitude_range, get_top_by_altitude, format_aeroplane_table
 
 # Путь к файлу данных в директории data
-DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data')
+DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 os.makedirs(DATA_DIR, exist_ok=True)
-DATA_FILE = os.path.join(DATA_DIR, 'aeroplanes.json')
+DATA_FILE = os.path.join(DATA_DIR, "aeroplanes.json")
 
 
 class AeroplanesMonitor:
@@ -108,16 +108,16 @@ def user_interaction() -> None:
 
         choice = input("Выберите действие: ").strip()
 
-        if choice == '0':
+        if choice == "0":
             print("\nДо свидания!")
             break
 
-        elif choice == '1':
+        elif choice == "1":
             country = input("\nВведите название страны (например, Russia, Spain, Canada): ").strip()
             if country:
                 monitor.get_aeroplanes_for_country(country)
 
-        elif choice == '2':
+        elif choice == "2":
             try:
                 n = int(input("Введите количество самолетов для топа: "))
                 if n > 0:
@@ -125,12 +125,12 @@ def user_interaction() -> None:
             except ValueError:
                 print("Ошибка: введите корректное число")
 
-        elif choice == '3':
+        elif choice == "3":
             countries_input = input("Введите страны через пробел (например, Russia United States): ").strip()
             if countries_input:
                 monitor.filter_by_country(countries_input.split())
 
-        elif choice == '4':
+        elif choice == "4":
             try:
                 min_alt = input("Минимальная высота (м) [Enter - пропустить]: ").strip()
                 max_alt = input("Максимальная высота (м) [Enter - пропустить]: ").strip()
@@ -142,12 +142,12 @@ def user_interaction() -> None:
             except ValueError:
                 print("Ошибка: введите корректные числа")
 
-        elif choice == '5':
+        elif choice == "5":
             monitor.show_saved()
 
-        elif choice == '6':
+        elif choice == "6":
             confirm = input("Вы уверены, что хотите очистить файл? (да/нет): ").strip().lower()
-            if confirm == 'да':
+            if confirm == "да":
                 monitor.clear_data()
 
         else:
@@ -162,9 +162,9 @@ def run_tests() -> None:
     print("ЗАПУСК ТЕСТОВ")
     print("=" * 50)
 
-    tests_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tests')
+    tests_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tests")
     loader = unittest.TestLoader()
-    suite = loader.discover(tests_path, pattern='test_*.py')
+    suite = loader.discover(tests_path, pattern="test_*.py")
 
     runner = unittest.TextTestRunner(verbosity=2)
     result = runner.run(suite)

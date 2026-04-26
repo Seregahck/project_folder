@@ -8,7 +8,7 @@ from src.api.abstract_api import AbstractAPI
 class AeroplanesAPI(AbstractAPI):
     """Класс для работы с API nominatim.openstreetmap и opensky-network"""
 
-    __slots__ = ('_nominatim_url', '_opensky_url', '_session', '_is_connected')
+    __slots__ = ("_nominatim_url", "_opensky_url", "_session", "_is_connected")
 
     def __init__(self) -> None:
         """Инициализация API клиента"""
@@ -23,10 +23,10 @@ class AeroplanesAPI(AbstractAPI):
         Отправляет тестовый запрос для проверки соединения.
         """
         self._session = requests.Session()
-        self._session.headers.update({'User-Agent': 'AeroplanesMonitor/1.0'})
+        self._session.headers.update({"User-Agent": "AeroplanesMonitor/1.0"})
 
         try:
-            response = self._session.get(self._nominatim_url, params={'q': 'test', 'format': 'json'}, timeout=5)
+            response = self._session.get(self._nominatim_url, params={"q": "test", "format": "json"}, timeout=5)
             if response.status_code == 200:
                 self._is_connected = True
             else:
@@ -49,11 +49,7 @@ class AeroplanesAPI(AbstractAPI):
         if not self._is_connected:
             self._connect()
 
-        params = {
-            'q': country_name,
-            'format': 'json',
-            'limit': 1
-        }
+        params = {"q": country_name, "format": "json", "limit": 1}
 
         try:
             response = self._session.get(self._nominatim_url, params=params, timeout=10)
@@ -61,7 +57,7 @@ class AeroplanesAPI(AbstractAPI):
             data = response.json()
 
             if data and len(data) > 0:
-                bounding_box = data[0].get('boundingbox', [])
+                bounding_box = data[0].get("boundingbox", [])
                 if bounding_box and len(bounding_box) == 4:
                     return bounding_box
 
@@ -85,10 +81,10 @@ class AeroplanesAPI(AbstractAPI):
             self._connect()
 
         params = {
-            'lamin': bounding_box[0],
-            'lamax': bounding_box[1],
-            'lomin': bounding_box[2],
-            'lomax': bounding_box[3]
+            "lamin": bounding_box[0],
+            "lamax": bounding_box[1],
+            "lomin": bounding_box[2],
+            "lomax": bounding_box[3],
         }
 
         try:
@@ -96,21 +92,21 @@ class AeroplanesAPI(AbstractAPI):
             response.raise_for_status()
             data = response.json()
 
-            states = data.get('states', [])
+            states = data.get("states", [])
             aeroplanes = []
 
             for state in states:
                 if state and len(state) > 0:
                     aeroplane_data = {
-                        'icao24': state[0],
-                        'callsign': state[1].strip() if state[1] else None,
-                        'origin_country': state[2],
-                        'longitude': state[5],
-                        'latitude': state[6],
-                        'baro_altitude': state[7],
-                        'on_ground': state[8],
-                        'velocity': state[9],
-                        'geo_altitude': state[13],
+                        "icao24": state[0],
+                        "callsign": state[1].strip() if state[1] else None,
+                        "origin_country": state[2],
+                        "longitude": state[5],
+                        "latitude": state[6],
+                        "baro_altitude": state[7],
+                        "on_ground": state[8],
+                        "velocity": state[9],
+                        "geo_altitude": state[13],
                     }
                     aeroplanes.append(aeroplane_data)
 

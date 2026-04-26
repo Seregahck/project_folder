@@ -29,7 +29,7 @@ class AbstractFileSaver(ABC):
 class JSONSaver(AbstractFileSaver):
     """Класс для сохранения информации о самолетах в JSON-файл"""
 
-    __slots__ = ('_filename',)
+    __slots__ = ("_filename",)
 
     def __init__(self, filename: str = "aeroplanes.json") -> None:
         """
@@ -44,7 +44,7 @@ class JSONSaver(AbstractFileSaver):
     def _ensure_file_exists(self) -> None:
         """Приватный метод проверки существования файла"""
         if not os.path.exists(self._filename):
-            with open(self._filename, 'w', encoding='utf-8') as f:
+            with open(self._filename, "w", encoding="utf-8") as f:
                 json.dump([], f)
 
     def _load_data(self) -> List[Dict]:
@@ -55,7 +55,7 @@ class JSONSaver(AbstractFileSaver):
             List[Dict]: Список словарей с данными
         """
         try:
-            with open(self._filename, 'r', encoding='utf-8') as f:
+            with open(self._filename, "r", encoding="utf-8") as f:
                 return json.load(f)
         except (json.JSONDecodeError, FileNotFoundError):
             return []
@@ -67,7 +67,7 @@ class JSONSaver(AbstractFileSaver):
         Args:
             data: Данные для сохранения
         """
-        with open(self._filename, 'w', encoding='utf-8') as f:
+        with open(self._filename, "w", encoding="utf-8") as f:
             json.dump(data, f, ensure_ascii=False, indent=2)
 
     def add_aeroplane(self, aeroplane: Aeroplane) -> bool:
@@ -85,7 +85,7 @@ class JSONSaver(AbstractFileSaver):
 
         # Проверка на дубликаты по ICAO24
         for i, item in enumerate(data):
-            if item.get('icao24') == aeroplane_dict['icao24']:
+            if item.get("icao24") == aeroplane_dict["icao24"]:
                 data[i] = aeroplane_dict
                 self._save_data(data)
                 return True
@@ -135,7 +135,7 @@ class JSONSaver(AbstractFileSaver):
         data = self._load_data()
         initial_length = len(data)
 
-        data = [item for item in data if item.get('icao24') != aeroplane.icao24]
+        data = [item for item in data if item.get("icao24") != aeroplane.icao24]
 
         if len(data) < initial_length:
             self._save_data(data)

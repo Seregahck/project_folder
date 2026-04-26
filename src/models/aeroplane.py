@@ -7,21 +7,28 @@ class Aeroplane:
     """Класс для работы с информацией о самолете"""
 
     __slots__ = (
-        '_icao24', '_callsign', '_origin_country', '_velocity',
-        '_baro_altitude', '_geo_altitude', '_longitude', '_latitude', '_on_ground'
+        "_icao24",
+        "_callsign",
+        "_origin_country",
+        "_velocity",
+        "_baro_altitude",
+        "_geo_altitude",
+        "_longitude",
+        "_latitude",
+        "_on_ground",
     )
 
     def __init__(
-            self,
-            icao24: str,
-            callsign: Optional[str],
-            origin_country: str,
-            velocity: Optional[float],
-            baro_altitude: Optional[float],
-            geo_altitude: Optional[float],
-            longitude: Optional[float],
-            latitude: Optional[float],
-            on_ground: bool
+        self,
+        icao24: str,
+        callsign: Optional[str],
+        origin_country: str,
+        velocity: Optional[float],
+        baro_altitude: Optional[float],
+        geo_altitude: Optional[float],
+        longitude: Optional[float],
+        latitude: Optional[float],
+        on_ground: bool,
     ) -> None:
         """
         Инициализация объекта самолета.
@@ -41,10 +48,12 @@ class Aeroplane:
         self._callsign = self._validate_string(callsign, "Callsign", required=False)
         self._origin_country = self._validate_string(origin_country, "Страна регистрации", required=True)
         self._velocity = self._validate_float(velocity, "Скорость", min_value=0, required=False)
-        self._baro_altitude = self._validate_float(baro_altitude, "Барометрическая высота", min_value=-1000,
-                                                   required=False)
-        self._geo_altitude = self._validate_float(geo_altitude, "Геометрическая высота", min_value=-1000,
-                                                  required=False)
+        self._baro_altitude = self._validate_float(
+            baro_altitude, "Барометрическая высота", min_value=-1000, required=False
+        )
+        self._geo_altitude = self._validate_float(
+            geo_altitude, "Геометрическая высота", min_value=-1000, required=False
+        )
         self._longitude = self._validate_float(longitude, "Долгота", min_value=-180, max_value=180, required=False)
         self._latitude = self._validate_float(latitude, "Широта", min_value=-90, max_value=90, required=False)
         self._on_ground = on_ground
@@ -65,17 +74,17 @@ class Aeroplane:
         Raises:
             ValueError: Если значение не проходит валидацию
         """
-        if required and (value is None or str(value).strip() == ''):
+        if required and (value is None or str(value).strip() == ""):
             raise ValueError(f"{field_name} не может быть пустым")
         return str(value).strip() if value else None
 
     @staticmethod
     def _validate_float(
-            value: Optional[float],
-            field_name: str,
-            min_value: Optional[float] = None,
-            max_value: Optional[float] = None,
-            required: bool = False
+        value: Optional[float],
+        field_name: str,
+        min_value: Optional[float] = None,
+        max_value: Optional[float] = None,
+        required: bool = False,
     ) -> Optional[float]:
         """
         Приватный метод валидации числовых значений.
@@ -168,7 +177,7 @@ class Aeroplane:
         """Getter для статуса на земле"""
         return self._on_ground
 
-    def __lt__(self, other: 'Aeroplane') -> bool:
+    def __lt__(self, other: "Aeroplane") -> bool:
         """
         Магический метод для сравнения по высоте (меньше).
 
@@ -180,11 +189,11 @@ class Aeroplane:
         """
         if not isinstance(other, Aeroplane):
             return NotImplemented
-        alt_self = self.altitude if self.altitude is not None else float('-inf')
-        alt_other = other.altitude if other.altitude is not None else float('-inf')
+        alt_self = self.altitude if self.altitude is not None else float("-inf")
+        alt_other = other.altitude if other.altitude is not None else float("-inf")
         return alt_self < alt_other
 
-    def __gt__(self, other: 'Aeroplane') -> bool:
+    def __gt__(self, other: "Aeroplane") -> bool:
         """
         Магический метод для сравнения по высоте (больше).
 
@@ -196,8 +205,8 @@ class Aeroplane:
         """
         if not isinstance(other, Aeroplane):
             return NotImplemented
-        alt_self = self.altitude if self.altitude is not None else float('-inf')
-        alt_other = other.altitude if other.altitude is not None else float('-inf')
+        alt_self = self.altitude if self.altitude is not None else float("-inf")
+        alt_other = other.altitude if other.altitude is not None else float("-inf")
         return alt_self > alt_other
 
     def __eq__(self, other: object) -> bool:
@@ -215,7 +224,7 @@ class Aeroplane:
         return self._icao24 == other._icao24
 
     @classmethod
-    def from_dict(cls, data: Dict) -> 'Aeroplane':
+    def from_dict(cls, data: Dict) -> "Aeroplane":
         """
         Создание объекта из словаря.
 
@@ -226,19 +235,19 @@ class Aeroplane:
             Aeroplane: Новый объект самолета
         """
         return cls(
-            icao24=data.get('icao24', ''),
-            callsign=data.get('callsign'),
-            origin_country=data.get('origin_country', 'Unknown'),
-            velocity=data.get('velocity'),
-            baro_altitude=data.get('baro_altitude'),
-            geo_altitude=data.get('geo_altitude'),
-            longitude=data.get('longitude'),
-            latitude=data.get('latitude'),
-            on_ground=data.get('on_ground', True)
+            icao24=data.get("icao24", ""),
+            callsign=data.get("callsign"),
+            origin_country=data.get("origin_country", "Unknown"),
+            velocity=data.get("velocity"),
+            baro_altitude=data.get("baro_altitude"),
+            geo_altitude=data.get("geo_altitude"),
+            longitude=data.get("longitude"),
+            latitude=data.get("latitude"),
+            on_ground=data.get("on_ground", True),
         )
 
     @classmethod
-    def cast_to_object_list(cls, data_list: List[Dict]) -> List['Aeroplane']:
+    def cast_to_object_list(cls, data_list: List[Dict]) -> List["Aeroplane"]:
         """
         Преобразование списка словарей в список объектов.
 
@@ -264,20 +273,22 @@ class Aeroplane:
             Dict: Словарь с данными самолета
         """
         return {
-            'icao24': self._icao24,
-            'callsign': self._callsign,
-            'origin_country': self._origin_country,
-            'velocity': self._velocity,
-            'baro_altitude': self._baro_altitude,
-            'geo_altitude': self._geo_altitude,
-            'altitude': self.altitude,
-            'longitude': self._longitude,
-            'latitude': self._latitude,
-            'on_ground': self._on_ground
+            "icao24": self._icao24,
+            "callsign": self._callsign,
+            "origin_country": self._origin_country,
+            "velocity": self._velocity,
+            "baro_altitude": self._baro_altitude,
+            "geo_altitude": self._geo_altitude,
+            "altitude": self.altitude,
+            "longitude": self._longitude,
+            "latitude": self._latitude,
+            "on_ground": self._on_ground,
         }
 
     def __str__(self) -> str:
         """Строковое представление объекта"""
-        return (f"✈ {self._callsign or self._icao24} | {self._origin_country} | "
-                f"Высота: {self.altitude if self.altitude else 'н/д'} м | "
-                f"Скорость: {self._velocity if self._velocity else 'н/д'} м/с")
+        return (
+            f"✈ {self._callsign or self._icao24} | {self._origin_country} | "
+            f"Высота: {self.altitude if self.altitude else 'н/д'} м | "
+            f"Скорость: {self._velocity if self._velocity else 'н/д'} м/с"
+        )

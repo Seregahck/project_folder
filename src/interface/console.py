@@ -33,11 +33,11 @@ def user_interaction() -> None:
 
         choice = input("Выберите действие: ").strip()
 
-        if choice == '0':
+        if choice == "0":
             print("\nДо свидания!")
             break
 
-        elif choice == '1':
+        elif choice == "1":
             country = input("\nВведите название страны (например, Russia, Spain, Canada): ").strip()
             if country:
                 print(f"\nПолучение информации о самолетах над {country}...")
@@ -52,7 +52,7 @@ def user_interaction() -> None:
                 else:
                     print("Самолеты не найдены или произошла ошибка.")
 
-        elif choice == '2':
+        elif choice == "2":
             try:
                 n = int(input("Введите количество самолетов для топа: "))
                 if n > 0:
@@ -65,7 +65,7 @@ def user_interaction() -> None:
             except ValueError:
                 print("Ошибка: введите корректное число")
 
-        elif choice == '3':
+        elif choice == "3":
             countries_input = input("Введите страны через пробел (например, Russia United States): ").strip()
             if countries_input:
                 countries = countries_input.split()
@@ -73,7 +73,7 @@ def user_interaction() -> None:
                 filtered = filter_by_country(aeroplanes, countries)
                 print(format_aeroplane_table(filtered))
 
-        elif choice == '4':
+        elif choice == "4":
             try:
                 min_alt = input("Минимальная высота (м) [Enter - пропустить]: ").strip()
                 max_alt = input("Максимальная высота (м) [Enter - пропустить]: ").strip()
@@ -87,16 +87,16 @@ def user_interaction() -> None:
             except ValueError:
                 print("Ошибка: введите корректные числа")
 
-        elif choice == '5':
+        elif choice == "5":
             saved = saver.get_all()
             if saved:
                 print(format_aeroplane_table(saved))
             else:
                 print("Файл пуст. Сначала выполните пункт 1.")
 
-        elif choice == '6':
+        elif choice == "6":
             confirm = input("Вы уверены, что хотите очистить файл? (да/нет): ").strip().lower()
-            if confirm == 'да':
+            if confirm == "да":
                 saver.delete_all()
                 print("Файл очищен.")
 

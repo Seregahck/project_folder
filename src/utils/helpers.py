@@ -21,9 +21,7 @@ def filter_by_country(aeroplanes: List[Aeroplane], countries: List[str]) -> List
 
 
 def filter_by_altitude_range(
-        aeroplanes: List[Aeroplane],
-        min_alt: Optional[float],
-        max_alt: Optional[float]
+    aeroplanes: List[Aeroplane], min_alt: Optional[float], max_alt: Optional[float]
 ) -> List[Aeroplane]:
     """
     Фильтрация самолетов по диапазону высот.
@@ -81,7 +79,8 @@ def format_aeroplane_table(aeroplanes: List[Aeroplane]) -> str:
     lines = []
     lines.append("=" * 90)
     lines.append(
-        f"{'Позывной':<15} {'Страна регистрации':<30} {'Высота (м)':<12} {'Скорость (м/с)':<12} {'На земле':<10}")
+        f"{'Позывной':<15} {'Страна регистрации':<30} {'Высота (м)':<12} {'Скорость (м/с)':<12} {'На земле':<10}"
+    )
     lines.append("-" * 90)
 
     for a in aeroplanes:
