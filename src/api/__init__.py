@@ -1,7 +1,8 @@
-"""Модуль для работы с API"""
+from typing import Dict, List, Optional, Union, cast
 
 import requests
-from typing import List, Dict, Optional
+from requests import Session
+
 from src.api.abstract_api import AbstractAPI
 
 
@@ -14,7 +15,7 @@ class AeroplanesAPI(AbstractAPI):
         """Инициализация API клиента"""
         self._nominatim_url = "https://nominatim.openstreetmap.org/search"
         self._opensky_url = "https://opensky-network.org/api/states/all"
-        self._session = None
+        self._session: Optional[Session] = None
         self._is_connected = False
 
     def _connect(self) -> None:
@@ -22,19 +23,35 @@ class AeroplanesAPI(AbstractAPI):
         Приватный метод подключения к API.
         Отправляет тестовый запрос для проверки соединения.
         """
-        self._session = requests.Session()
-        self._session.headers.update({"User-Agent": "AeroplanesMonitor/1.0"})
+        session = requests.Session()
+        session.headers.update({"User-Agent": "AeroplanesMonitor/1.0"})
 
         try:
-            response = self._session.get(self._nominatim_url, params={"q": "test", "format": "json"}, timeout=5)
+            response = session.get(
+                self._nominatim_url, params={"q": "test", "format": "json"}, timeout=5
+            )
             if response.status_code == 200:
+                self._session = session
                 self._is_connected = True
             else:
                 self._is_connected = False
-                raise ConnectionError(f"Ошибка подключения к API. Статус код: {response.status_code}")
+                raise ConnectionError(
+                    f"Ошибка подключения к API. Статус код: {response.status_code}"
+                )
         except requests.RequestException as e:
             self._is_connected = False
             raise ConnectionError(f"Не удалось подключиться к API: {e}")
+
+    def _get_session(self) -> Session:
+        """
+        Возвращает активную сессию.
+
+        Returns:
+            Session: Активная сессия requests
+        """
+        if not self._is_connected or self._session is None:
+            self._connect()
+        return cast(Session, self._session)
 
     def _get_country_coordinates(self, country_name: str) -> Optional[List[str]]:
         """
@@ -46,13 +63,16 @@ class AeroplanesAPI(AbstractAPI):
         Returns:
             Optional[List[str]]: Список [юг, север, запад, восток] или None
         """
-        if not self._is_connected:
-            self._connect()
+        session = self._get_session()
 
-        params = {"q": country_name, "format": "json", "limit": 1}
+        params: Dict[str, Union[str, int]] = {
+            "q": country_name,
+            "format": "json",
+            "limit": 1,
+        }
 
         try:
-            response = self._session.get(self._nominatim_url, params=params, timeout=10)
+            response = session.get(self._nominatim_url, params=params, timeout=10)
             response.raise_for_status()
             data = response.json()
 
@@ -77,18 +97,37 @@ class AeroplanesAPI(AbstractAPI):
         Returns:
             List[Dict]: Список данных о самолетах
         """
-        if not self._is_connected:
-            self._connect()
+        session = self._get_session()
 
-        params = {
-            "lamin": bounding_box[0],
-            "lamax": bounding_box[1],
-            "lomin": bounding_box[2],
-            "lomax": bounding_box[3],
-        }
+        # Преобразуем строки в float и фильтруем None значения
+        params: Dict[str, float] = {}
+
+        # Конвертируем строки в float, игнорируем пустые значения
+        if len(bounding_box) >= 4:
+            try:
+                south = float(bounding_box[0]) if bounding_box[0] else None
+                north = float(bounding_box[1]) if bounding_box[1] else None
+                west = float(bounding_box[2]) if bounding_box[2] else None
+                east = float(bounding_box[3]) if bounding_box[3] else None
+
+                if south is not None:
+                    params["lamin"] = south
+                if north is not None:
+                    params["lamax"] = north
+                if west is not None:
+                    params["lomin"] = west
+                if east is not None:
+                    params["lomax"] = east
+
+            except (ValueError, TypeError):
+                print(f"Ошибка преобразования координат: {bounding_box}")
+                return []
+
+        if not params:
+            return []
 
         try:
-            response = self._session.get(self._opensky_url, params=params, timeout=10)
+            response = session.get(self._opensky_url, params=params, timeout=10)
             response.raise_for_status()
             data = response.json()
 
@@ -106,7 +145,7 @@ class AeroplanesAPI(AbstractAPI):
                         "baro_altitude": state[7],
                         "on_ground": state[8],
                         "velocity": state[9],
-                        "geo_altitude": state[13],
+                        "geo_altitude": state[13] if len(state) > 13 else None,
                     }
                     aeroplanes.append(aeroplane_data)
 
@@ -130,3 +169,10 @@ class AeroplanesAPI(AbstractAPI):
         if bounding_box:
             return self._get_aeroplanes_in_area(bounding_box)
         return []
+
+    def close(self) -> None:
+        """Закрытие сессии"""
+        if self._session:
+            self._session.close()
+            self._session = None
+            self._is_connected = False

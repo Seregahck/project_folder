@@ -1,10 +1,16 @@
 """Модуль для консольного интерфейса пользователя"""
 
 from typing import List
+
 from api import AeroplanesAPI
 from models.aeroplane import Aeroplane
 from storage.file_saver import JSONSaver
-from utils.helpers import filter_by_country, filter_by_altitude_range, get_top_by_altitude, format_aeroplane_table
+from utils.helpers import (
+    filter_by_altitude_range,
+    filter_by_country,
+    format_aeroplane_table,
+    get_top_by_altitude,
+)
 
 
 def user_interaction() -> None:
@@ -38,7 +44,9 @@ def user_interaction() -> None:
             break
 
         elif choice == "1":
-            country = input("\nВведите название страны (например, Russia, Spain, Canada): ").strip()
+            country = input(
+                "\nВведите название страны (например, Russia, Spain, Canada): "
+            ).strip()
             if country:
                 print(f"\nПолучение информации о самолетах над {country}...")
                 aeroplanes_data = api.get_aeroplanes_by_country(country)
@@ -47,7 +55,9 @@ def user_interaction() -> None:
                 if current_aeroplanes:
                     for a in current_aeroplanes:
                         saver.add_aeroplane(a)
-                    print(f"Найдено {len(current_aeroplanes)} самолетов. Данные сохранены.")
+                    print(
+                        f"Найдено {len(current_aeroplanes)} самолетов. Данные сохранены."
+                    )
                     print(format_aeroplane_table(current_aeroplanes[:15]))
                 else:
                     print("Самолеты не найдены или произошла ошибка.")
@@ -56,7 +66,9 @@ def user_interaction() -> None:
             try:
                 n = int(input("Введите количество самолетов для топа: "))
                 if n > 0:
-                    aeroplanes = current_aeroplanes if current_aeroplanes else saver.get_all()
+                    aeroplanes = (
+                        current_aeroplanes if current_aeroplanes else saver.get_all()
+                    )
                     if aeroplanes:
                         top = get_top_by_altitude(aeroplanes, n)
                         print(format_aeroplane_table(top))
@@ -66,22 +78,30 @@ def user_interaction() -> None:
                 print("Ошибка: введите корректное число")
 
         elif choice == "3":
-            countries_input = input("Введите страны через пробел (например, Russia United States): ").strip()
+            countries_input = input(
+                "Введите страны через пробел (например, Russia United States): "
+            ).strip()
             if countries_input:
                 countries = countries_input.split()
-                aeroplanes = current_aeroplanes if current_aeroplanes else saver.get_all()
+                aeroplanes = (
+                    current_aeroplanes if current_aeroplanes else saver.get_all()
+                )
                 filtered = filter_by_country(aeroplanes, countries)
                 print(format_aeroplane_table(filtered))
 
         elif choice == "4":
             try:
                 min_alt = input("Минимальная высота (м) [Enter - пропустить]: ").strip()
-                max_alt = input("Максимальная высота (м) [Enter - пропустить]: ").strip()
+                max_alt = input(
+                    "Максимальная высота (м) [Enter - пропустить]: "
+                ).strip()
 
                 min_val = float(min_alt) if min_alt else None
                 max_val = float(max_alt) if max_alt else None
 
-                aeroplanes = current_aeroplanes if current_aeroplanes else saver.get_all()
+                aeroplanes = (
+                    current_aeroplanes if current_aeroplanes else saver.get_all()
+                )
                 filtered = filter_by_altitude_range(aeroplanes, min_val, max_val)
                 print(format_aeroplane_table(filtered))
             except ValueError:
@@ -95,7 +115,11 @@ def user_interaction() -> None:
                 print("Файл пуст. Сначала выполните пункт 1.")
 
         elif choice == "6":
-            confirm = input("Вы уверены, что хотите очистить файл? (да/нет): ").strip().lower()
+            confirm = (
+                input("Вы уверены, что хотите очистить файл? (да/нет): ")
+                .strip()
+                .lower()
+            )
             if confirm == "да":
                 saver.delete_all()
                 print("Файл очищен.")

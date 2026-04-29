@@ -1,7 +1,7 @@
 """Абстрактный модуль для работы с API"""
 
 from abc import ABC, abstractmethod
-from typing import List, Dict
+from typing import Dict, List
 
 
 class AbstractAPI(ABC):

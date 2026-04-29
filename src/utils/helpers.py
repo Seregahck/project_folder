@@ -1,10 +1,11 @@
-"""Вспомогательные функции для работы с данными"""
-
 from typing import List, Optional
-from models.aeroplane import Aeroplane
+
+from src.models.aeroplane import Aeroplane
 
 
-def filter_by_country(aeroplanes: List[Aeroplane], countries: List[str]) -> List[Aeroplane]:
+def filter_by_country(
+    aeroplanes: List[Aeroplane], countries: List[str]
+) -> List[Aeroplane]:
     """
     Фильтрация самолетов по стране регистрации.
 
@@ -17,7 +18,7 @@ def filter_by_country(aeroplanes: List[Aeroplane], countries: List[str]) -> List
     """
     if not countries:
         return aeroplanes
-    return [a for a in aeroplanes if a.origin_country in countries]
+    return [a for a in aeroplanes if a._origin_country in countries]
 
 
 def filter_by_altitude_range(
@@ -59,7 +60,9 @@ def get_top_by_altitude(aeroplanes: List[Aeroplane], n: int) -> List[Aeroplane]:
         List[Aeroplane]: Топ N самолетов
     """
     valid = [a for a in aeroplanes if a.altitude is not None]
-    sorted_aeroplanes = sorted(valid, key=lambda x: x.altitude, reverse=True)
+    sorted_aeroplanes = sorted(
+        valid, key=lambda x: x.altitude if x.altitude is not None else 0, reverse=True
+    )
     return sorted_aeroplanes[:n]
 
 
@@ -84,16 +87,41 @@ def format_aeroplane_table(aeroplanes: List[Aeroplane]) -> str:
     lines.append("-" * 90)
 
     for a in aeroplanes:
-        callsign = a.callsign if a.callsign else "Н/Д"
-        if len(callsign) > 14:
-            callsign = callsign[:11] + "..."
+        # Получаем callsign, сразу преобразуем в строку
+        callsign_raw = a.callsign
+        if callsign_raw is None:
+            callsign_display = "Н/Д"
+        else:
+            # Создаем обычную строковую переменную
+            callsign_str = str(callsign_raw)
+            if len(callsign_str) > 14:
+                callsign_display = callsign_str[:11] + "..."
+            else:
+                callsign_display = callsign_str
 
-        origin = a.origin_country if len(a.origin_country) <= 29 else a.origin_country[:26] + "..."
-        altitude = f"{a.altitude:.0f}" if a.altitude is not None else "Н/Д"
-        velocity = f"{a.velocity:.0f}" if a.velocity is not None else "Н/Д"
-        on_ground = "Да" if a.on_ground else "Нет"
+        # Получаем страну
+        origin_display = str(a._origin_country)
+        if len(origin_display) > 29:
+            origin_display = origin_display[:26] + "..."
 
-        lines.append(f"{callsign:<15} {origin:<30} {altitude:<12} {velocity:<12} {on_ground:<10}")
+        # Получаем высоту
+        if a.altitude is not None:
+            altitude_display = f"{float(a.altitude):.0f}"
+        else:
+            altitude_display = "Н/Д"
+
+        # Получаем скорость
+        if a.velocity is not None:
+            velocity_display = f"{float(a.velocity):.0f}"
+        else:
+            velocity_display = "Н/Д"
+
+        # Получаем статус
+        on_ground_display = "Да" if a.on_ground else "Нет"
+
+        # Формируем строку
+        line = f"{callsign_display:<15} {origin_display:<30} {altitude_display:<12} {velocity_display:<12} {on_ground_display:<10}"
+        lines.append(line)
 
     lines.append("=" * 90)
     lines.append(f"Всего самолетов: {len(aeroplanes)}")

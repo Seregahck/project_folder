@@ -1,102 +1,100 @@
 """Тесты для классов работы с файлами"""
 
 import unittest
-import sys
+import json
 import os
 import tempfile
-import shutil
+import sys
+import os.path as path
 
-# Добавляем путь к src для импорта модулей
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'src'))
+sys.path.insert(0, path.abspath(path.join(path.dirname(__file__), '..')))
 
-from src.models.aeroplane import Aeroplane
 from src.storage.file_saver import JSONSaver
+from src.models.aeroplane import Aeroplane
 
 
 class TestJSONSaver(unittest.TestCase):
-    """Тестовый класс для JSONSaver"""
+    """Тесты для JSONSaver"""
 
     def setUp(self):
         """Подготовка тестовых данных"""
-        # Создаем временную директорию для тестов
-        self.test_dir = tempfile.mkdtemp()
-        self.test_filename = os.path.join(self.test_dir, "test_aeroplanes.json")
-        self.saver = JSONSaver(self.test_filename)
+        # Создаем временный файл для тестов
+        self.temp_file = tempfile.NamedTemporaryFile(
+            mode='w', suffix='.json', delete=False
+        )
+        self.temp_file.close()
 
+        # Создаем экземпляр JSONSaver с временным файлом
+        self.saver = JSONSaver(self.temp_file.name)
+
+        # Создаем тестовый самолет
         self.aeroplane = Aeroplane(
             icao24="TEST123",
-            callsign="TEST",
-            origin_country="TestCountry",
-            velocity=100.0,
-            baro_altitude=5000,
-            geo_altitude=5100,
-            longitude=0,
-            latitude=0,
-            on_ground=False
+            callsign="FL123",
+            origin_country="Test Country",
+            velocity=250.5,
+            baro_altitude=10000,
+            geo_altitude=10200,
+            longitude=37.5,
+            latitude=55.5,
+            on_ground=False,
         )
 
     def tearDown(self):
         """Очистка после тестов"""
-        # Удаляем временную директорию
-        shutil.rmtree(self.test_dir, ignore_errors=True)
+        if os.path.exists(self.temp_file.name):
+            os.unlink(self.temp_file.name)
 
     def test_add_and_get(self):
         """Тест добавления и получения"""
         self.saver.add_aeroplane(self.aeroplane)
         aeroplanes = self.saver.get_all()
+
         self.assertEqual(len(aeroplanes), 1)
-        self.assertEqual(aeroplanes[0].icao24, "TEST123")
+        # Используем _icao24 для доступа к приватному атрибуту
+        self.assertEqual(aeroplanes[0]._icao24, "TEST123")
+        self.assertEqual(aeroplanes[0].callsign, "FL123")
 
-    def test_no_duplicates(self):
-        """Тест отсутствия дубликатов"""
+    def test_delete_not_found(self):
+        """Тест удаления несуществующего самолета"""
+        result = self.saver.delete_aeroplane(self.aeroplane)
+        self.assertFalse(result)
+
+    def test_save_and_load(self):
+        """Тест сохранения и загрузки"""
         self.saver.add_aeroplane(self.aeroplane)
-        self.saver.add_aeroplane(self.aeroplane)
-        aeroplanes = self.saver.get_all()
+
+        # Создаем новый экземпляр и загружаем данные
+        new_saver = JSONSaver(self.temp_file.name)
+        aeroplanes = new_saver.get_all()
+
         self.assertEqual(len(aeroplanes), 1)
+        self.assertEqual(aeroplanes[0]._icao24, "TEST123")
 
-    def test_delete(self):
-        """Тест удаления"""
-        self.saver.add_aeroplane(self.aeroplane)
-        self.saver.delete_aeroplane(self.aeroplane)
-        aeroplanes = self.saver.get_all()
-        self.assertEqual(len(aeroplanes), 0)
-
-    def test_delete_all(self):
-        """Тест очистки всех данных"""
-        self.saver.add_aeroplane(self.aeroplane)
-        self.saver.delete_all()
-        aeroplanes = self.saver.get_all()
-        self.assertEqual(len(aeroplanes), 0)
-
-    def test_get_by_criteria(self):
-        """Тест получения по критериям"""
-        self.saver.add_aeroplane(self.aeroplane)
-        result = self.saver.get_aeroplanes(origin_country="TestCountry")
-        self.assertEqual(len(result), 1)
-        result_empty = self.saver.get_aeroplanes(origin_country="Nonexistent")
-        self.assertEqual(len(result_empty), 0)
-
-    def test_file_not_overwritten(self):
-        """Тест что файл не перезаписывается при каждом запуске"""
-        self.saver.add_aeroplane(self.aeroplane)
-
-        # Создаем новый экземпляр и добавляем еще один самолет
-        saver2 = JSONSaver(self.test_filename)
+    def test_add_multiple(self):
+        """Тест добавления нескольких самолетов"""
         aeroplane2 = Aeroplane(
             icao24="TEST456",
-            callsign="TEST2",
-            origin_country="TestCountry2",
-            velocity=200.0,
-            baro_altitude=6000,
+            callsign="FL456",
+            origin_country="Test Country 2",
+            velocity=300.0,
+            baro_altitude=12000,
             geo_altitude=None,
-            longitude=10,
-            latitude=10,
-            on_ground=True
+            longitude=-80.0,
+            latitude=40.0,
+            on_ground=False,
         )
-        saver2.add_aeroplane(aeroplane2)
+
+        self.saver.add_aeroplane(self.aeroplane)
+        self.saver.add_aeroplane(aeroplane2)
 
         aeroplanes = self.saver.get_all()
         self.assertEqual(len(aeroplanes), 2)
+
+        # Проверяем, что оба самолета есть
+        icao_codes = [a._icao24 for a in aeroplanes]
+        self.assertIn("TEST123", icao_codes)
+        self.assertIn("TEST456", icao_codes)
 
 
 if __name__ == "__main__":

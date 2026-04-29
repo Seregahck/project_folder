@@ -1,8 +1,9 @@
 """Главный модуль программы для мониторинга воздушного пространства"""
 
-import sys
-import os
 import json
+import os
+import sys
+from typing import Optional, List
 
 # Добавляем путь к src для импорта модулей
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "src"))
@@ -10,7 +11,12 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "src
 from src.api import AeroplanesAPI
 from src.models.aeroplane import Aeroplane
 from src.storage.file_saver import JSONSaver
-from src.utils.helpers import filter_by_country, filter_by_altitude_range, get_top_by_altitude, format_aeroplane_table
+from src.utils.helpers import (
+    filter_by_altitude_range,
+    filter_by_country,
+    format_aeroplane_table,
+    get_top_by_altitude,
+)
 
 # Путь к файлу данных в директории data
 DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
@@ -21,11 +27,11 @@ DATA_FILE = os.path.join(DATA_DIR, "aeroplanes.json")
 class AeroplanesMonitor:
     """Основной класс мониторинга"""
 
-    def __init__(self):
+    def __init__(self) -> None:
         """Инициализация мониторинга"""
         self.api = AeroplanesAPI()
         self.saver = JSONSaver(DATA_FILE)
-        self.current_aeroplanes = []
+        self.current_aeroplanes: List[Aeroplane] = []
 
     def get_aeroplanes_for_country(self, country: str) -> bool:
         """
@@ -44,7 +50,9 @@ class AeroplanesMonitor:
         if self.current_aeroplanes:
             for a in self.current_aeroplanes:
                 self.saver.add_aeroplane(a)
-            print(f"Найдено {len(self.current_aeroplanes)} самолетов. Данные сохранены.")
+            print(
+                f"Найдено {len(self.current_aeroplanes)} самолетов. Данные сохранены."
+            )
             print(format_aeroplane_table(self.current_aeroplanes[:15]))
             return True
         else:
@@ -53,22 +61,28 @@ class AeroplanesMonitor:
 
     def show_top_by_altitude(self, n: int) -> None:
         """Показать топ N самолетов по высоте"""
-        aeroplanes = self.current_aeroplanes if self.current_aeroplanes else self.saver.get_all()
+        aeroplanes = (
+            self.current_aeroplanes if self.current_aeroplanes else self.saver.get_all()
+        )
         if aeroplanes:
             top = get_top_by_altitude(aeroplanes, n)
             print(format_aeroplane_table(top))
         else:
             print("Нет данных. Сначала получите данные о самолетах.")
 
-    def filter_by_country(self, countries: list) -> None:
+    def filter_by_country(self, countries: List[str]) -> None:
         """Фильтрация по странам"""
-        aeroplanes = self.current_aeroplanes if self.current_aeroplanes else self.saver.get_all()
+        aeroplanes = (
+            self.current_aeroplanes if self.current_aeroplanes else self.saver.get_all()
+        )
         filtered = filter_by_country(aeroplanes, countries)
         print(format_aeroplane_table(filtered))
 
-    def filter_by_altitude(self, min_alt: float = None, max_alt: float = None) -> None:
+    def filter_by_altitude(self, min_alt: Optional[float] = None, max_alt: Optional[float] = None) -> None:
         """Фильтрация по диапазону высот"""
-        aeroplanes = self.current_aeroplanes if self.current_aeroplanes else self.saver.get_all()
+        aeroplanes = (
+            self.current_aeroplanes if self.current_aeroplanes else self.saver.get_all()
+        )
         filtered = filter_by_altitude_range(aeroplanes, min_alt, max_alt)
         print(format_aeroplane_table(filtered))
 
@@ -113,7 +127,9 @@ def user_interaction() -> None:
             break
 
         elif choice == "1":
-            country = input("\nВведите название страны (например, Russia, Spain, Canada): ").strip()
+            country = input(
+                "\nВведите название страны (например, Russia, Spain, Canada): "
+            ).strip()
             if country:
                 monitor.get_aeroplanes_for_country(country)
 
@@ -126,17 +142,21 @@ def user_interaction() -> None:
                 print("Ошибка: введите корректное число")
 
         elif choice == "3":
-            countries_input = input("Введите страны через пробел (например, Russia United States): ").strip()
+            countries_input = input(
+                "Введите страны через пробел (например, Russia United States): "
+            ).strip()
             if countries_input:
                 monitor.filter_by_country(countries_input.split())
 
         elif choice == "4":
             try:
                 min_alt = input("Минимальная высота (м) [Enter - пропустить]: ").strip()
-                max_alt = input("Максимальная высота (м) [Enter - пропустить]: ").strip()
+                max_alt = input(
+                    "Максимальная высота (м) [Enter - пропустить]: "
+                ).strip()
 
-                min_val = float(min_alt) if min_alt else None
-                max_val = float(max_alt) if max_alt else None
+                min_val: Optional[float] = float(min_alt) if min_alt else None
+                max_val: Optional[float] = float(max_alt) if max_alt else None
 
                 monitor.filter_by_altitude(min_val, max_val)
             except ValueError:
@@ -146,7 +166,11 @@ def user_interaction() -> None:
             monitor.show_saved()
 
         elif choice == "6":
-            confirm = input("Вы уверены, что хотите очистить файл? (да/нет): ").strip().lower()
+            confirm = (
+                input("Вы уверены, что хотите очистить файл? (да/нет): ")
+                .strip()
+                .lower()
+            )
             if confirm == "да":
                 monitor.clear_data()
 
@@ -173,7 +197,9 @@ def run_tests() -> None:
     if result.wasSuccessful():
         print("ВСЕ ТЕСТЫ ПРОЙДЕНЫ УСПЕШНО! ✅")
     else:
-        print(f"ТЕСТЫ ПРОВАЛЕНЫ! ❌ (не пройдено: {len(result.failures) + len(result.errors)})")
+        print(
+            f"ТЕСТЫ ПРОВАЛЕНЫ! ❌ (не пройдено: {len(result.failures) + len(result.errors)})"
+        )
     print("=" * 50)
 
 

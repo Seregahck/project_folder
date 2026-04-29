@@ -1,6 +1,6 @@
 """Модуль для работы с моделью самолета"""
 
-from typing import Optional, Dict, List
+from typing import Dict, List, Optional
 
 
 class Aeroplane:
@@ -46,20 +46,30 @@ class Aeroplane:
         """
         self._icao24 = self._validate_string(icao24, "ICAO24", required=True)
         self._callsign = self._validate_string(callsign, "Callsign", required=False)
-        self._origin_country = self._validate_string(origin_country, "Страна регистрации", required=True)
-        self._velocity = self._validate_float(velocity, "Скорость", min_value=0, required=False)
+        self._origin_country = self._validate_string(
+            origin_country, "Страна регистрации", required=True
+        )
+        self._velocity = self._validate_float(
+            velocity, "Скорость", min_value=0, required=False
+        )
         self._baro_altitude = self._validate_float(
             baro_altitude, "Барометрическая высота", min_value=-1000, required=False
         )
         self._geo_altitude = self._validate_float(
             geo_altitude, "Геометрическая высота", min_value=-1000, required=False
         )
-        self._longitude = self._validate_float(longitude, "Долгота", min_value=-180, max_value=180, required=False)
-        self._latitude = self._validate_float(latitude, "Широта", min_value=-90, max_value=90, required=False)
+        self._longitude = self._validate_float(
+            longitude, "Долгота", min_value=-180, max_value=180, required=False
+        )
+        self._latitude = self._validate_float(
+            latitude, "Широта", min_value=-90, max_value=90, required=False
+        )
         self._on_ground = on_ground
 
     @staticmethod
-    def _validate_string(value: Optional[str], field_name: str, required: bool = True) -> Optional[str]:
+    def _validate_string(
+        value: Optional[str], field_name: str, required: bool = True
+    ) -> Optional[str]:
         """
         Приватный метод валидации строковых значений.
 
@@ -120,9 +130,8 @@ class Aeroplane:
             return None
 
     @property
-    def icao24(self) -> str:
-        """Getter для ICAO24"""
-        return self._icao24
+    def get_callsign(self) -> Optional[str]:  # строка 135
+        return self.callsign
 
     @property
     def callsign(self) -> Optional[str]:
@@ -130,8 +139,7 @@ class Aeroplane:
         return self._callsign
 
     @property
-    def origin_country(self) -> str:
-        """Getter для страны регистрации"""
+    def get_origin_country(self) -> Optional[str]:  # строка 145
         return self._origin_country
 
     @property
